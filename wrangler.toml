@@ -1,0 +1,22 @@
+name = "eurospending"
+main = "cf-worker.js"
+compatibility_date = "2025-03-01"
+compatibility_flags = ["nodejs_compat"]
+
+# OpenNext-generated assets get attached at build time.
+# This is a placeholder; the build step wires the assets into the worker.
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
+
+[observability]
+enabled = true
+
+# Placeholder cron triggers — Session 4 fills these in with real schedules.
+# Keeping a single placeholder here so the scheduled handler wiring is real.
+[triggers]
+crons = ["0 6 * * *"]
+
+# Vars (non-secret) — secrets are set via `wrangler secret put`.
+[vars]
+NEXT_PUBLIC_SITE_URL = "https://eurospending.com"
