@@ -12,10 +12,11 @@ binding = "ASSETS"
 [observability]
 enabled = true
 
-# Placeholder cron triggers — Session 4 fills these in with real schedules.
-# Keeping a single placeholder here so the scheduled handler wiring is real.
+# TEMPORARY — Task 5 cron verification harness. Every 5 minutes so we get
+# two ticks within a 10–15 minute observation window. REVERT to the
+# Session 1 placeholder `["0 6 * * *"]` once cron is confirmed working.
 [triggers]
-crons = ["0 6 * * *"]
+crons = ["*/5 * * * *"]
 
 # Vars (non-secret) — secrets are set via `wrangler secret put`.
 [vars]

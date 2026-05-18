@@ -25,13 +25,21 @@ export default {
   /**
    * Scheduled (cron) handler.
    *
-   * Cloudflare passes a `ScheduledController` with `.cron` (the pattern
-   * string from wrangler.toml). We dispatch internally to the Next.js
-   * cron route which then delegates to the relevant runner.
+   * TEMPORARY — Task 5 cron verification harness. Dispatches to the test
+   * route `/api/cron/test` which writes a row into `ingest_run_log`.
+   * REVERT to the production dispatch (`/api/cron/ingest`, header
+   * `x-ingest-api-key`) once cron is confirmed working.
+   *
+   * Internal worker dispatch: we construct a Request and pass it
+   * directly to `openNextHandler.fetch(req, env, ctx)`. The request
+   * object never leaves the Worker isolate — no outbound network hop,
+   * no DDoS layer involvement, no extra CPU billed. The
+   * `https://internal.invalid` URL is just a placeholder host; only the
+   * path/query/headers/body actually matter to the OpenNext router.
    */
   async scheduled(controller, env, ctx) {
     const cronPattern = controller.cron;
-    const url = new URL("https://internal.invalid/api/cron/ingest");
+    const url = new URL("https://internal.invalid/api/cron/test");
     url.searchParams.set("cron", cronPattern);
 
     const apiKey = env.INGEST_API_KEY ?? "";
@@ -39,7 +47,7 @@ export default {
     const req = new Request(url.toString(), {
       method: "POST",
       headers: {
-        "x-ingest-api-key": apiKey,
+        "x-api-key": apiKey,
         "content-type": "application/json",
       },
       body: JSON.stringify({ cron: cronPattern, scheduledTime: controller.scheduledTime }),
